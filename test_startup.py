@@ -10,7 +10,7 @@ from contextplay.integrations import startup as protocol
 from contextplay.integrations.startup import UnsupportedCapability
 from examples import startup
 from examples.python import prompt
-from examples.shared import Events, MuseumModel
+from examples.lab.experiment import Events, MuseumModel
 
 
 class MuseumStartupTests(unittest.TestCase):
@@ -87,7 +87,7 @@ class MuseumStartupTests(unittest.TestCase):
     def test_mismatched_fixture_identity_disables_admission(self) -> None:
         """Refuse to report compatibility for a different model or renderer revision."""
         for name in ("MODEL_ID", "RENDERER_REVISION"):
-            with patch(f"examples.shared.{name}", "wrong-museum"), patch.object(startup, "_symbol") as symbol:
+            with patch(f"examples.lab.experiment.{name}", "wrong-museum"), patch.object(startup, "_symbol") as symbol:
                 report = startup.check("python", "prompt")
             symbol.assert_not_called()
             for capability in ("observe", "workflow"):

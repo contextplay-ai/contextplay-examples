@@ -1,0 +1,1 @@
+"""Optional museum comparison harness."""

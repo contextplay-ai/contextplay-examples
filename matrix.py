@@ -16,7 +16,7 @@ import yaml
 from contextplay.integrations.startup import UnsupportedCapability
 from examples.check import command, verify_scope
 from examples.runner import isolated
-from examples.shared import Exhibit, LESSONS, MuseumModel, ROOT, TRACKS, execute
+from examples.lab.experiment import Exhibit, LESSONS, MuseumModel, ROOT, TRACKS, execute
 from examples.startup import check
 
 

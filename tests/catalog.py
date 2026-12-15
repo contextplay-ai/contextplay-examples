@@ -1,5 +1,6 @@
 """Check that every standalone example and its replay profile ship together."""
 
+import ast
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -19,6 +20,20 @@ def main() -> None:
         }, track
         for source in standalone.glob("*.py"):
             compile(source.read_bytes(), str(source), "exec")
+            lesson = directory / source.name
+            for script in (source, lesson):
+                for node in ast.walk(ast.parse(script.read_bytes(), filename=str(script))):
+                    if isinstance(node, ast.ImportFrom):
+                        assert not node.level and node.module, script
+                        modules = [node.module]
+                    elif isinstance(node, ast.Import):
+                        modules = [alias.name for alias in node.names]
+                    else:
+                        continue
+                    forbidden = {"examples", "shared", "lab"}
+                    if script == source:
+                        forbidden.add("contextplay")
+                    assert all(name.split(".")[0] not in forbidden for name in modules), script
         profile = (standalone / "replay.yaml").read_text()
         digest = sha256((standalone / "chain.py").read_bytes()).hexdigest()
         assert re.search(r"^sha256: " + digest + r"$", profile, re.M), track

@@ -39,7 +39,7 @@ tmp/museum-older/bin/python -m examples.matrix langgraph --exercise
 tmp/museum-older/bin/python -m examples.matrix crewai --exercise
 ```
 
-To use this pattern in your own application, start with [the Python gate](../docs/adapter-startup.md). Read the checks in [startup.py](startup.py) and the call site in [shared.py](shared.py). Removing a required sink blocks observation independently of the workflow check. The museum requires both. At runtime, a dropped terminal, a duplicate event ID, an incorrect run ID or a mismatched request digest makes provider evidence incomplete. The framework and provider counts remain separate.
+To use this pattern in your own application, start with [the Python gate](../docs/adapter-startup.md). Read the checks in [startup.py](startup.py) and the call site in [comparison harness](lab/experiment.py). Removing a required sink blocks observation independently of the workflow check. The museum requires both. At runtime, a dropped terminal, a duplicate event ID, an incorrect run ID or a mismatched request digest makes provider evidence incomplete. The framework and provider counts remain separate.
 
 These results cover the synthetic museum provider and model call type. Tool hooks are declared only for lessons that use them. The report describes the boundaries installed for the local example. Live framework adapters and production model credentials are outside the scope of these checks.
 

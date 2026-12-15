@@ -1,0 +1,32 @@
+{
+  "adk": {
+    "alt": "Google ADK researcher, writer and staging agent",
+    "source": "flowchart LR\n    Prompt[Prompt] --> Answer[Writer]\n    Chain[Chain] --> Research[Researcher] --> Answer\n    Tools[Tools] --> Lookup[Native lookup] --> Answer\n    Team[Team] --> TeamLookup[Researcher lookup] --> TeamResearch[Researcher output]\n    TeamResearch --> TeamWriter[Writer] --> Stage[Stage message in memory]",
+    "svg_sha256": "664894fb7c0400d74226650d706f04f67144ae89d3ee913bbd5771c883cdac6a"
+  },
+  "crewai": {
+    "alt": "CrewAI research context flowing to the writer task",
+    "source": "flowchart LR\n    Prompt[Prompt lesson] --> PAnswer[Answer task]\n    Chain[Chain lesson] --> ChainResearch[Research task] --> ChainAnswer[Answer task]\n    Tools[Tools lesson] --> Lookup[Native catalog lookup] --> ToolAnswer[Answer task]\n    Team[Team lesson] --> Read[Researcher agent and lookup] --> Writer[Writer agent]\n    Writer --> Stage[In-memory message staging]",
+    "svg_sha256": "ba2f17a2dba89195777dff299d2bb2437ea8df0b3df1eac64ee4eb1cfc3dd01a"
+  },
+  "deepagents": {
+    "alt": "Deep Agents writer delegating catalog research to a subagent",
+    "source": "flowchart TD\n    Exhibit --> Parent --> Task_tool[Task tool] --> Research_subagent[Research subagent] --> Lookup --> Parent_answer[Parent answer] --> Preview\n    Explicit_fact[Explicit fact] --> Isolated_answer[Isolated answer]",
+    "svg_sha256": "16bce30b37f11b373315db1a7e6376f6632f6001af15f730f831645b4461c9fe"
+  },
+  "langchain": {
+    "alt": "LangChain writer delegating catalog research to a child agent",
+    "source": "flowchart TD\n    Exhibit --> Writer_agent[Writer agent] --> Research_tool[Research tool] --> Child_agent[Child agent] --> Lookup --> Writer_response[Writer response] --> Preview\n    Explicit_fact[Explicit fact] --> Isolated_answer[Isolated answer]",
+    "svg_sha256": "6f01cfba60ce9cc6e7eae1b57f99c48547730327876237038fcf65397e814be0"
+  },
+  "langgraph": {
+    "alt": "LangGraph research subgraph, writer and checkpoint preview",
+    "source": "flowchart TD\n    Exhibit --> Research_subgraph[Research subgraph] --> ToolNode --> Verify --> Writer --> Fork --> Preview\n    Explicit_fact[Explicit fact] --> Isolated_answer[Isolated answer]",
+    "svg_sha256": "54e157fc9eb746b879ae6b31e0cb0a319f721003ab3491e80754e3f6f5dad39c"
+  },
+  "python": {
+    "alt": "Python research, answer and staged message preview",
+    "source": "flowchart TD\n    Exhibit --> Research_function[Research function] --> Lookup --> Research_call[Research call] --> Writer_function[Writer function] --> Preview\n    Explicit_fact[Explicit fact] --> Isolated_answer[Isolated answer]",
+    "svg_sha256": "9991cd6095916bed7beecdc74f8d5e246bb573848d138c407d7fe15f5c3b5d49"
+  }
+}

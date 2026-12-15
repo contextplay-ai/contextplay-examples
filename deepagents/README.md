@@ -6,15 +6,26 @@ Create a writer with `create_deep_agent` and attach ContextPlay middleware. Pass
 
 The tools lesson records the digest of a successful read with `approved_read`. For the team, `instrument` installs child middleware before the parent is built. Check the coverage report before delegating through the built-in task tool.
 
-## Architecture
+## Run one file
 
-```mermaid
-flowchart LR
-    Exhibit --> Parent --> Task_tool --> Research_subagent --> Lookup --> Parent_answer --> Preview
-    Explicit_fact --> Isolated_answer
+With the [installation below](#prerequisites-and-setup) complete, copy `prompt.py`, `chain.py`,
+`tools.py` or `team.py` to another directory and run it there with the same
+interpreter.
+
+```sh
+python -I prompt.py
 ```
 
-[shared.py](../shared.py) connects both paths to the same ContextPlay experiment. Only the top path executes the team. See [chat.py](../chat.py) for the deterministic chat model and tool-call messages.
+Each file uses an embedded synthetic exhibit and reports the workflow answer
+and local ContextPlay event kinds. The comparison runner reads this track's
+`config.yaml` when you want to change the fixture or compare prompt and workflow
+scopes.
+
+## Architecture
+
+[![Deep Agents writer delegating catalog research to a subagent](../diagrams/deepagents.svg)](../diagrams/deepagents.svg)
+
+The optional [comparison harness](../lab/experiment.py) connects both paths to the same ContextPlay experiment. Choose workflow scope to run the native team. Prompt scope uses the supplied fact directly. Each lesson defines its own deterministic model and tool calls.
 
 ## Prerequisites and setup
 
@@ -34,7 +45,6 @@ uv pip install -e . -r examples/deepagents/requirements.txt
 | [chain.py](chain.py) | Carry one fact across independent histories |
 | [tools.py](tools.py) | Observe the digest of a successful read |
 | [team.py](team.py) | Check child coverage and delegate through task |
-| [api.py](api.py) | CLI and optional FastAPI factory |
 | [requirements.txt](requirements.txt) | Extra packages for this track |
 
 ## Configure the exhibit
@@ -55,11 +65,11 @@ The baseline reads `prefix`. An `Edit` replaces that field with `draft` only on 
 ## Run each lesson
 
 ```sh
-python -m examples.deepagents.api prompt
-python -m examples.deepagents.api chain
-python -m examples.deepagents.api tools
-python -m examples.deepagents.api team --scope workflow --compare
-python -m examples.deepagents.api team --scope prompt --compare
+python -m examples.runner deepagents prompt
+python -m examples.runner deepagents chain
+python -m examples.runner deepagents tools
+python -m examples.runner deepagents team --scope workflow --compare
+python -m examples.runner deepagents team --scope prompt --compare
 python -m examples.check deepagents
 ```
 
@@ -69,7 +79,7 @@ Read the last line of each lesson's output. The first three commands run just th
 
 ```sh
 uv pip install fastapi uvicorn
-python -m uvicorn examples.deepagents.api:create_app --factory --host 127.0.0.1 --port 8000
+CONTEXTPLAY_LESSON_TRACK=deepagents python -m uvicorn examples.runner:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
 From a second terminal, request a comparison.

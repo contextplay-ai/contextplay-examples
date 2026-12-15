@@ -3,23 +3,70 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import logging
 import os
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import yaml
 from pydantic import ValidationError
 
 from contextplay import digest
-from examples.shared import Exhibit, LESSONS, ROOT, TRACKS, render
+from examples.lab.experiment import Exhibit, LESSONS, ROOT, TRACKS, render
+
+
+def check_independent(track: str, lesson: str) -> None:
+    """Execute the copied source in an empty home without repository imports or network."""
+    source = (ROOT / track / f"{lesson}.py").read_text()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom):
+            assert not node.level and node.module, (track, lesson)
+            imports = [node.module]
+        elif isinstance(node, ast.Import):
+            imports = [alias.name for alias in node.names]
+        else:
+            continue
+        assert all(name.split(".")[0] != "examples" for name in imports), (track, lesson)
+
+    bootstrap = """
+import runpy, sys
+
+def offline(event, args):
+    if event in {"socket.connect", "socket.sendto", "socket.getaddrinfo"}:
+        raise PermissionError("The copied lesson runs offline")
+
+sys.addaudithook(offline)
+runpy.run_path(sys.argv[1], run_name="__main__")
+"""
+    with TemporaryDirectory(prefix="contextplay-lesson-") as directory:
+        path = Path(directory) / f"{lesson}.py"
+        path.write_text(source)
+        env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT") if k in os.environ}
+        env.update(HOME=directory, XDG_CACHE_HOME=directory,
+                   CREWAI_STORAGE_DIR=str(Path(directory) / "crew"), OTEL_SDK_DISABLED="true")
+        child = subprocess.run(
+            [sys.executable, "-I", "-c", bootstrap, str(path)],
+            cwd=directory, env=env, capture_output=True, text=True, timeout=90,
+        )
+    output = child.stdout + child.stderr
+    assert child.returncode == 0, (track, lesson, output[-3000:])
+    assert "Visitor information: Orbit opens at 10:30 in Hall B." in output
+    if lesson == "quickstart":
+        assert "Changed input      rejected before inference" in output
+    else:
+        summary = next(line for line in output.splitlines() if line.startswith("ContextPlay events: "))
+        assert summary.removeprefix("ContextPlay events: ").strip(), (track, lesson)
 
 
 def command(track: str, name: str, scope: str, comparison: bool = True) -> dict[str, Any]:
     """Launch the real CLI with credentials excluded from the child environment."""
-    args = [sys.executable, "-m", f"examples.{track}.api", name, "--scope", scope]
+    args = [sys.executable, "-m", "examples.runner", track, name, "--scope", scope]
     if comparison:
         args.append("--compare")
     env = {k: os.environ[k] for k in ("PATH", "PYTHONPATH", "SYSTEMROOT") if k in os.environ}
@@ -73,18 +120,23 @@ def check(track: str, http: bool = False) -> None:
                 raise AssertionError(f"Accepted ambiguous {field} input")
     logging.info("%s rejected ambiguous catalog fields", track)
     for index, name in enumerate(LESSONS):
+        check_independent(track, name)
         order = ["prompt", "workflow"] if index % 2 == 0 else ["workflow", "prompt"]
         runs = {scope: command(track, name, scope) for scope in order}
         for scope, result in runs.items():
             verify_scope(config, track, name, scope, result)
-        logging.info("%s/%s passed in both scopes", track, name)
+        logging.info("%s/%s passed as a copied file and in both scopes", track, name)
+    if track == "python":
+        check_independent(track, "quickstart")
     solo = command(track, "team", "workflow", comparison=False)
     assert solo["arms"]["candidate"] == runs["workflow"]["arms"]["candidate"]
     if http:
         from fastapi.testclient import TestClient
-        from examples.runner import application
+        from examples.runner import create_app
 
-        with TestClient(application(track)) as client:
+        with patch.dict(os.environ, {"CONTEXTPLAY_LESSON_TRACK": track}):
+            app = create_app()
+        with TestClient(app) as client:
             response = client.post("/execute", json={"lesson": "team", "scope": "workflow"})
             assert response.status_code == 200 and response.json()["arms"] == solo["arms"]
             assert client.post("/execute", json={"lesson": "team", "scope": "prompt", "compare": True}).json()[

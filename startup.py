@@ -37,7 +37,7 @@ def _sync_port(port: Any, *args: object, **kwargs: object) -> bool:
 
 def _application_observation() -> bool:
     from contextplay.integrations import InstrumentedClient, Observer
-    from examples.shared import Events, MuseumModel
+    from examples.lab.experiment import Events, MuseumModel
 
     sample = object()
     request = {"model": sample, "messages": sample}
@@ -84,7 +84,7 @@ def check(track: str, lesson: str) -> Report:
     packages = native.get("additional_packages", {})
 
     def identity_matches() -> bool:
-        from examples.shared import MODEL_ID, RENDERER_REVISION
+        from examples.lab.experiment import MODEL_ID, RENDERER_REVISION
 
         adapter = "google-adk" if track == "adk" else track
         return (

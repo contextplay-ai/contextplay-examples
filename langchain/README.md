@@ -6,15 +6,26 @@ Install `CaptureMiddleware` when calling `create_agent`. Start with a single obs
 
 The team treats research as a tool. The parent calls the research agent, the child performs a catalog lookup and the parent answers from its return value. The local chat fixture asks the native agent loop to dispatch each tool.
 
-## Architecture
+## Run one file
 
-```mermaid
-flowchart LR
-    Exhibit --> Writer_agent --> Research_tool --> Child_agent --> Lookup --> Writer_response --> Preview
-    Explicit_fact --> Isolated_answer
+With the [installation below](#prerequisites-and-setup) complete, copy `prompt.py`, `chain.py`,
+`tools.py` or `team.py` to another directory and run it there with the same
+interpreter.
+
+```sh
+python -I prompt.py
 ```
 
-[shared.py](../shared.py) connects both paths to the same ContextPlay experiment. Only the top path executes the team. See [chat.py](../chat.py) for the deterministic chat model and tool-call messages.
+Each file uses an embedded synthetic exhibit and reports the workflow answer
+and local ContextPlay event kinds. The comparison runner reads this track's
+`config.yaml` when you want to change the fixture or compare prompt and workflow
+scopes.
+
+## Architecture
+
+[![LangChain writer delegating catalog research to a child agent](../diagrams/langchain.svg)](../diagrams/langchain.svg)
+
+The optional [comparison harness](../lab/experiment.py) connects both paths to the same ContextPlay experiment. Choose workflow scope to run the native team. Prompt scope uses the supplied fact directly. Each lesson defines its own deterministic model and tool calls.
 
 ## Prerequisites and setup
 
@@ -34,7 +45,6 @@ uv pip install -e . -r examples/langchain/requirements.txt
 | [chain.py](chain.py) | Use a RunnableLambda handoff |
 | [tools.py](tools.py) | Return a ToolMessage to the model |
 | [team.py](team.py) | Give the parent a research tool and the child a lookup tool |
-| [api.py](api.py) | CLI and optional FastAPI factory |
 | [requirements.txt](requirements.txt) | Extra packages for this track |
 
 ## Configure the exhibit
@@ -55,11 +65,11 @@ The baseline reads `prefix`. An `Edit` replaces that field with `draft` only on 
 ## Run each lesson
 
 ```sh
-python -m examples.langchain.api prompt
-python -m examples.langchain.api chain
-python -m examples.langchain.api tools
-python -m examples.langchain.api team --scope workflow --compare
-python -m examples.langchain.api team --scope prompt --compare
+python -m examples.runner langchain prompt
+python -m examples.runner langchain chain
+python -m examples.runner langchain tools
+python -m examples.runner langchain team --scope workflow --compare
+python -m examples.runner langchain team --scope prompt --compare
 python -m examples.check langchain
 ```
 
@@ -69,7 +79,7 @@ Read the last line of each lesson's output. The first three commands run just th
 
 ```sh
 uv pip install fastapi uvicorn
-python -m uvicorn examples.langchain.api:create_app --factory --host 127.0.0.1 --port 8000
+CONTEXTPLAY_LESSON_TRACK=langchain python -m uvicorn examples.runner:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
 From a second terminal, request a comparison.
