@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [python, langchain, langgraph, deepagents, adk, crewai]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: '0.10.8'
+          python-version: '3.13.12'
+          enable-cache: false
+      - name: Check catalog and run each standalone application without the SDK
+        env:
+          TRACK: ${{ matrix.track }}
+          CREWAI_DISABLE_TELEMETRY: 'true'
+          OTEL_SDK_DISABLED: 'true'
+          CREWAI_TRACING_ENABLED: 'false'
+          LANGSMITH_TRACING: 'false'
+        run: |
+          python3 tests/catalog.py
+          uv venv .venv
+          uv pip install -r "examples/$TRACK/requirements.txt"
+          uv pip check
+          for app in prompt chain tools team; do
+            .venv/bin/python -I "examples/$TRACK/standalone/$app.py"
+          done
+  required:
+    name: Required checks
+    runs-on: ubuntu-24.04
+    if: ${{ always() }}
+    needs: verify
+    permissions: {}
+    steps:
+      - name: Require every verification job
+        env:
+          STATUS: ${{ needs.verify.result }}
+        run: test "$STATUS" = success

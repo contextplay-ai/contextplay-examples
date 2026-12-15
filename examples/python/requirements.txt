@@ -1,0 +1,1 @@
+# Direct dependencies pinned to the reviewed replay profile.
