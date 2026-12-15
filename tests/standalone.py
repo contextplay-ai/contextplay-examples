@@ -199,7 +199,7 @@ def check_report(report: Path, track: str, expected: dict[str, int]) -> None:
 def parity(track: str, lesson: int, interpreter: str) -> dict[str, Any]:
     """Execute two fresh copies of a single unchanged file and verify the report."""
     name = LESSONS[lesson]
-    original = ROOT / "examples" / track / "standalone" / f"{name}.py"
+    original = ROOT / track / "standalone" / f"{name}.py"
     source = original.read_bytes()
     check_imports(source, track)
     expected = expected_counts(track, lesson)

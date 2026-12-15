@@ -348,7 +348,7 @@ def launch(profile: Profile, source: bytes, action: dict[str, Any], entry: str,
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     """Verify the selected registration, plan once and return only completed arms."""
-    profile_path = args.profile or ROOT / "examples" / args.framework / "standalone/replay.yaml"
+    profile_path = args.profile or ROOT / args.framework / "standalone/replay.yaml"
     profile, source = load(profile_path)
     if profile.framework != args.framework or not hasattr(sys, "monitoring"):
         raise ValueError("Profile or Python runtime mismatch")
