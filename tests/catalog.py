@@ -12,7 +12,7 @@ TRACKS = ("python", "langchain", "langgraph", "deepagents", "adk", "crewai")
 def main() -> None:
     """Validate application syntax, reviewed chain digests and dependency pins."""
     for track in TRACKS:
-        directory = ROOT / "examples" / track
+        directory = ROOT / track
         standalone = directory / "standalone"
         assert {path.stem for path in standalone.glob("*.py")} == {
             "prompt", "chain", "tools", "team",
@@ -25,7 +25,7 @@ def main() -> None:
         packages = profile.split("packages:", 1)[1].split("binding:", 1)[0]
         expected = {f"{name}=={version}" for name, version in
                     re.findall(r"^  ([\w-]+): ([\w.]+)$", packages, re.M)}
-        actual = {line for line in (directory / "requirements.txt").read_text().splitlines()
+        actual = {line for line in (standalone / "requirements.txt").read_text().splitlines()
                   if line and not line.startswith("#")}
         assert actual == expected, track
 

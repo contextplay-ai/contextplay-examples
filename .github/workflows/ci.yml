@@ -37,10 +37,10 @@ jobs:
         run: |
           python3 tests/catalog.py
           uv venv .venv
-          uv pip install -r "examples/$TRACK/requirements.txt"
+          uv pip install -r "$TRACK/standalone/requirements.txt"
           uv pip check
           for app in prompt chain tools team; do
-            .venv/bin/python -I "examples/$TRACK/standalone/$app.py"
+            .venv/bin/python -I "$TRACK/standalone/$app.py"
           done
   required:
     name: Required checks

@@ -18,7 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = ROOT / "scripts/replay.py"
-SAMPLE = ROOT / "examples/python/standalone"
+SAMPLE = ROOT / "python/standalone"
 SURVEY = ("North Pier low tide: 17:25.", "17:25", "Open the survey gate at 17:25.", "Close the survey gate at 17:25.")
 ORDER = ("Filter kit AB-17: 2", "Reserve two Filter kit AB-17 units.", "Dispatch note: Reserve two Filter kit AB-17 units.",
          "Priority dispatch: Reserve two Filter kit AB-17 units.")
@@ -42,7 +42,7 @@ def execute(folder: Path, python: Path, track: str, scope: str, *args: str, reje
 def check_track(track: str, python: Path) -> dict[str, Any]:
     """Repeat both orders with independent explicit inputs and a saved handoff."""
     entry, text, base, draft = PARCEL if track == "python" else ORDER if track in ("adk", "crewai") else SURVEY
-    path = ROOT / "examples" / track / "standalone/chain.py"
+    path = ROOT / track / "standalone/chain.py"
     before = sha256(path.read_bytes()).hexdigest()
     runs, requests, drafts, releases = set(), set(), set(), set()
     for order in (("prompt", "workflow"), ("workflow", "prompt")):
