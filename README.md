@@ -54,9 +54,13 @@ run through the observation launcher.
 
 This repository packages the standalone apps and their replay profiles from core.
 The observer and replay launchers mirror the
-[pinned core revision](https://github.com/contextplay-ai/contextplay/tree/d0691259f0902256cb5446f344d4e184d618721f).
+[pinned core revision](https://github.com/contextplay-ai/contextplay/tree/6a8aa809229f64531c3f832197d6ed4e62192f41).
 Keep `CORE_REVISION`, the launchers and profile version pins aligned when
 syncing a new core version. Review changes to a chain before updating its
 adjacent SHA-256 pin. See the
 [documentation repository](https://github.com/contextplay-ai/contextplay-docs)
 for the complete handbook and walkthrough.
+
+## License
+
+[Apache License 2.0](LICENSE) · [Notices](NOTICE)
