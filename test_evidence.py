@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from contextplay.integrations.startup import UnsupportedCapability
 from examples.check import verify_scope
-from examples.shared import Events, Exhibit, MuseumModel, execute
+from examples.lab.experiment import Events, Exhibit, MuseumModel, execute
 
 
 class EvidenceTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class EvidenceTests(unittest.TestCase):
                 execute("python", "team", compare=True)
             model.assert_not_called()
         with patch("examples.startup.check", side_effect=AssertionError), patch(
-            "examples.shared.import_module", side_effect=AssertionError
+            "examples.lab.experiment.import_module", side_effect=AssertionError
         ):
             result = execute("crewai", "team", "prompt", compare=True)
         self.assertEqual(result["provider_evidence"], "complete")

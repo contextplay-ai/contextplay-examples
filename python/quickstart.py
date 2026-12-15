@@ -2,20 +2,16 @@
 
 from copy import deepcopy
 import logging
-from pathlib import Path
 from typing import Any
-
-import yaml
 
 from contextplay import Edit, Experiment
 from contextplay.experiment import Invoke
-from examples.shared import Exhibit
 
 
 def main() -> None:
     """Edit only the second prompt and replay it both before and after a workflow."""
-    config = Exhibit.model_validate(yaml.safe_load(Path(__file__).with_name("config.yaml").read_text()))
-    release = {"research": {"prefix": ""}, "answer": {"prefix": config.prefix}}
+    fact = "Orbit opens at 10:30 in Hall B."
+    release = {"research": {"prefix": ""}, "answer": {"prefix": "Visitor information: "}}
 
     def render(step: str, recipe: dict[str, str], text: str) -> dict[str, str]:
         return {"instruction": recipe["prefix"], "text": text}
@@ -29,14 +25,14 @@ def main() -> None:
         return invoke("answer", fact)
 
     lab = Experiment(release, render, infer, workflow)
-    edit = Edit("answer", "prefix", config.draft)
+    edit = Edit("answer", "prefix", "Today: ")
 
     # 1. You already know the answer's input. No previous run is required.
-    explicit = {"step": "answer", "inputs": config.fact}
+    explicit = {"step": "answer", "inputs": fact}
     first = lab.run("prompt", edit, snapshot=explicit)["candidate"]
 
     # 2. Reuse the edit and explicitly request a comparison.
-    pair = lab.run("workflow", edit, entry=config.fact, compare=True)
+    pair = lab.run("workflow", edit, entry=fact, compare=True)
     baseline = pair["baseline"]
     candidate = pair["candidate"]
 

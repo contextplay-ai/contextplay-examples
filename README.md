@@ -15,9 +15,28 @@ For a standalone checkout of this repository, use the [standalone setup](QUICKST
 
 See the [full index](standalone.md#pick-one-independent-file) for chains, function calling, installation and how to observe your own script. The [parity checks](../docs/standalone-tests.md) run each file separately with and without observation.
 
+## Add ContextPlay to an existing app
+
+Run the unchanged version first. Then open the file for your framework below. Look for `with observer.run()` and the framework hook. The deterministic model and sample tools keep the tutorial offline. Keep your existing model and tools in your own app.
+
+| Framework | Where to add observation | Copyable example |
+| --- | --- | --- |
+| LangGraph | Wrap the function passed to `add_node` with `capture_node`. | [Writer node](langgraph/prompt.py) |
+| LangChain | Add `CaptureMiddleware` to the agent's middleware list. | [Writer agent](langchain/prompt.py) |
+| Deep Agents | Add the same middleware with `framework="deepagents"`. | [Deep agent](deepagents/prompt.py) |
+| Google ADK | Pass `Callbacks` to the agent and observe the runner's event stream. | [ADK callback](adk/prompt.py) |
+| CrewAI | Register a scoped `Listener` around kickoff. | [Crew listener](crewai/prompt.py) |
+| Python | Wrap the model call with `observer.observed`. | [Plain function](python/prompt.py) |
+
+Each file logs the answer and observed event kinds locally. Observation alone does not retain the inputs needed for replay. The [two-call quickstart](python/quickstart.py) shows how to supply an approved input and compare an edit.
+
 ## Optional lab for prompt editing and replay
 
-The museum lab below deliberately shares a test harness so it can compare scoped edits across frameworks. Use it when you want to go beyond metadata and explicitly register a request for replay.
+Each instrumented museum lesson is a single runnable file. Copy one of the
+four files in a track to another directory, then run it with the installed
+ContextPlay SDK and the track's framework. The lesson contains its synthetic
+input and model and emits metadata through the SDK. The optional comparison
+runner lets you configure the fixture and try a draft in both scopes.
 
 A visitor asks when **Orbit** opens. The research step finds the answer. You want to change how the writer introduces it. Can you try the new wording without running the researcher, calling a tool or sending a message?
 
@@ -83,11 +102,11 @@ Try the [Go](go/stream/README.md) and [Java](jvm/stream/README.md) pull streams.
 ## 3. Compare two ways to run the same draft
 
 ```sh
-.venv/bin/python -m examples.langgraph.api team --scope prompt --compare
-.venv/bin/python -m examples.langgraph.api team --scope workflow --compare
+.venv/bin/python -m examples.runner langgraph team --scope prompt --compare
+.venv/bin/python -m examples.runner langgraph team --scope workflow --compare
 ```
 
-The first argument selects a **lesson**. The **scope** controls which parts run. For example, `prompt --scope workflow` runs a native one-step application. In contrast, `team --scope prompt` calls only the answer binding with an explicit fact from YAML. Either command can come first. Omit `--compare` for the candidate alone.
+The arguments select the **framework** and **lesson**. The **scope** controls which parts run. For example, `prompt --scope workflow` runs a native one-step application. In contrast, `team --scope prompt` calls only the answer binding with an explicit fact from YAML. Either command can come first. Omit `--compare` for the candidate alone.
 
 | Lesson in workflow scope | Steps in each arm | Catalog reads | Messages staged |
 | --- | --- | ---: | ---: |
@@ -106,7 +125,7 @@ Use a single line of printable text for each exhibit and room, with no spaces at
 1. Change only `draft` in the selected track's `config.yaml` to `"Doors open soon! "`. Repeat the comparison. Which answer changed?
 2. Set `opening` to `"09:15"`. Compare the tool result with isolated input. Both paths should use the new time.
 3. Run `tools` and `team` back to back. Find where the researcher hands off to the writer and where the message is staged.
-4. In [shared.py](shared.py) follow `Experiment(release, render, infer, workflow)`. A recipe renders a request, the provider receives it, and only the workflow calls the native lesson. In your own application, keep those boundaries and make each model call through `invoke(step, inputs)`. Keep delivery outside the experiment.
+4. In [comparison harness](lab/experiment.py) follow `Experiment(release, render, infer, workflow)`. A recipe renders a request, the provider receives it, and only the workflow calls the native lesson. In your own application, keep those boundaries and make each model call through `invoke(step, inputs)`. Keep delivery outside the experiment.
 
 The examples use synthetic data, a local provider and temporary state. They neither publish releases nor populate the studio database. Native integrations observe framework behavior. The isolated request targets the example's model interface and does not reconstruct a provider's full native wire payload. The CLI strips inherited credentials and uses a Python audit hook against socket access. This guard is for trusted example code, not an operating system sandbox.
 
@@ -122,7 +141,10 @@ tmp/museum/bin/python -m examples.check --http python langgraph langchain deepag
 tmp/museum-crew/bin/python -m examples.check --http crewai
 ```
 
-[The checker](check.py) verifies both scopes in alternating order, the released recipe, the exact answer request, per-arm effects and native observations. It also verifies candidate-only team execution. The optional HTTP checks use FastAPI's test client and reject unsupported fields and unknown lesson names. The example HTTP factory is a local teaching aid. See [the platform API](../docs/platform-api.md) for persistent workflows.
+[The checker](check.py) verifies both scopes in alternating order, the released recipe, the exact answer request, per-arm effects and native observations. It also verifies candidate-only team execution. The optional HTTP checks use FastAPI's test client and reject unsupported fields and unknown lesson names. For scripts using `python -m examples.<track>.api LESSON`, switch to
+`python -m examples.runner TRACK LESSON`. The loopback FastAPI factory is
+`examples.runner:create_app` with the track in `CONTEXTPLAY_LESSON_TRACK`.
+The `POST /execute` request and response are the same. See [the platform API](../docs/platform-api.md) for persistent workflows.
 
 ## Replay without a shared harness
 

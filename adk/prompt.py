@@ -3,22 +3,35 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator
-from typing import Literal
+import logging
+from collections.abc import AsyncGenerator, Callable
+from types import SimpleNamespace
+from typing import Literal, Protocol, runtime_checkable
 
 from google.adk.agents import BaseAgent, LlmAgent
 from google.adk.models import BaseLlm, LlmRequest, LlmResponse
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 
+from contextplay.integrations import Observer
 from contextplay.integrations.google_adk import Callbacks
-from examples.shared import Lesson
+
+
+@runtime_checkable
+class Inputs(Protocol):
+    """Values and callbacks supplied for one run."""
+
+    observer: Observer
+    invoke: Callable[[str, str], str]
+    fact: str
+    run_id: str
+    lookup: Callable[[str], str]
 
 
 class _OfflineModel(BaseLlm):
     """Translate ADK model requests into calls to the lesson's offline model port."""
 
-    lesson: Lesson
+    lesson: Inputs
     step: Literal["research", "answer"]
     source: Literal["user", "research", "tool"]
 
@@ -74,7 +87,7 @@ class _OfflineModel(BaseLlm):
 
 
 def _agent(
-    lesson: Lesson,
+    lesson: Inputs,
     name: str,
     step: Literal["research", "answer"],
     source: Literal["user", "research", "tool"],
@@ -106,7 +119,7 @@ def _agent(
     return agent
 
 
-async def _execute(lesson: Lesson, agent: BaseAgent, message: str) -> str:
+async def _execute(lesson: Inputs, agent: BaseAgent, message: str) -> str:
     callbacks = Callbacks(lesson.observer)
     runner = InMemoryRunner(agent=agent, app_name="contextplay_example")
     session = await runner.session_service.create_session(app_name=runner.app_name, user_id="learner")
@@ -127,7 +140,44 @@ async def _execute(lesson: Lesson, agent: BaseAgent, message: str) -> str:
     return result
 
 
-def run(lesson: Lesson) -> str:
+def run(lesson: Inputs) -> str:
     """Answer from the fixture with one native ADK model turn."""
     agent = _agent(lesson, "writer", "answer", "user")
     return asyncio.run(_execute(lesson, agent, lesson.fact))
+
+
+def main() -> None:
+    """Run the native workflow and report locally observed event kinds."""
+    events: list[dict[str, object]] = []
+
+    def offer(event: dict[str, object]) -> bool:
+        events.append(event)
+        return True
+
+    observer = Observer(SimpleNamespace(offer=offer))
+    exhibit = "Orbit"
+    fact = "Orbit opens at 10:30 in Hall B."
+
+    def lookup(name: str) -> str:
+        if name != exhibit:
+            raise ValueError("Unknown exhibit")
+        return fact
+
+    def invoke(step: str, text: str) -> str:
+        return "Visitor information: " + text if step == "answer" else text
+
+    with observer.run() as run_id:
+        result = run(SimpleNamespace(
+            observer=observer,
+            invoke=invoke,
+            fact=fact,
+            run_id=run_id,
+            lookup=lookup,
+        ))
+    logging.info("%s", result)
+    logging.info("ContextPlay events: %s", ", ".join(str(event["kind"]) for event in events))
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    main()

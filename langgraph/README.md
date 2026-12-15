@@ -6,15 +6,26 @@ Wrap a node with `capture_node` before you compile a `StateGraph`. Both actions 
 
 Inspect the graph topology with `discover`. Then follow a structured tool call through a real `ToolNode`. The last lesson embeds the research graph inside its parent, saves the final state in memory and previews a fork without a second lookup.
 
-## Architecture
+## Run one file
 
-```mermaid
-flowchart LR
-    Exhibit --> Research_subgraph --> ToolNode --> Verify --> Writer --> Fork --> Preview
-    Explicit_fact --> Isolated_answer
+With the [installation below](#prerequisites-and-setup) complete, copy `prompt.py`, `chain.py`,
+`tools.py` or `team.py` to another directory and run it there with the same
+interpreter.
+
+```sh
+python -I prompt.py
 ```
 
-[shared.py](../shared.py) connects both paths to the same ContextPlay experiment. Only the top path executes the team.
+Each file uses an embedded synthetic exhibit and reports the workflow answer
+and local ContextPlay event kinds. The comparison runner reads this track's
+`config.yaml` when you want to change the fixture or compare prompt and workflow
+scopes.
+
+## Architecture
+
+[![LangGraph research subgraph, writer and checkpoint preview](../diagrams/langgraph.svg)](../diagrams/langgraph.svg)
+
+The optional [comparison harness](../lab/experiment.py) connects both paths to the same ContextPlay experiment. Choose workflow scope to run the native team. Prompt scope uses the supplied fact directly.
 
 ## Prerequisites and setup
 
@@ -34,7 +45,6 @@ uv pip install -e . -r examples/langgraph/requirements.txt
 | [chain.py](chain.py) | Check the compiled researcher-to-writer edge |
 | [tools.py](tools.py) | Match the ToolMessage to its call ID |
 | [team.py](team.py) | Compose a subgraph and fork a completed checkpoint |
-| [api.py](api.py) | CLI and optional FastAPI factory |
 | [requirements.txt](requirements.txt) | Extra packages for this track |
 
 ## Configure the exhibit
@@ -55,11 +65,11 @@ The baseline reads `prefix`. An `Edit` replaces that field with `draft` only on 
 ## Run each lesson
 
 ```sh
-python -m examples.langgraph.api prompt
-python -m examples.langgraph.api chain
-python -m examples.langgraph.api tools
-python -m examples.langgraph.api team --scope workflow --compare
-python -m examples.langgraph.api team --scope prompt --compare
+python -m examples.runner langgraph prompt
+python -m examples.runner langgraph chain
+python -m examples.runner langgraph tools
+python -m examples.runner langgraph team --scope workflow --compare
+python -m examples.runner langgraph team --scope prompt --compare
 python -m examples.check langgraph
 ```
 
@@ -69,7 +79,7 @@ Read the last line of each lesson's output. The first three commands run just th
 
 ```sh
 uv pip install fastapi uvicorn
-python -m uvicorn examples.langgraph.api:create_app --factory --host 127.0.0.1 --port 8000
+CONTEXTPLAY_LESSON_TRACK=langgraph python -m uvicorn examples.runner:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
 From a second terminal, request a comparison.

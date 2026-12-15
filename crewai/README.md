@@ -8,16 +8,24 @@ CrewAI sends its Chat Completions requests to an in-process fixture, which
 passes actual task inputs, prior outputs or tool results to the ContextPlay
 experiment. The examples need no API key or network service.
 
+## Run one file
+
+With the [installation below](#prerequisites) complete, copy `prompt.py`, `chain.py`,
+`tools.py` or `team.py` to another directory and run it there with the same
+interpreter.
+
+```sh
+python -I prompt.py
+```
+
+Each file uses an embedded synthetic exhibit and reports the workflow answer
+and local ContextPlay event kinds. The comparison runner reads this track's
+`config.yaml` when you want to change the fixture or compare prompt and workflow
+scopes.
+
 ## Architecture
 
-```mermaid
-flowchart LR
-    Prompt[Prompt lesson] --> PAnswer[Answer task]
-    Chain[Chain lesson] --> ChainResearch[Research task] --> ChainAnswer[Answer task]
-    Tools[Tools lesson] --> Lookup[Native catalog lookup] --> ToolAnswer[Answer task]
-    Team[Team lesson] --> Read[Researcher agent and lookup] --> Writer[Writer agent]
-    Writer --> Stage[In-memory message staging]
-```
+[![CrewAI research context flowing to the writer task](../diagrams/crewai.svg)](../diagrams/crewai.svg)
 
 The chain and team lessons pass upstream results through CrewAI's task
 `context`. The tools and team lessons use a native `@tool` lookup. The
@@ -44,9 +52,7 @@ python -m pip install -e . -r examples/crewai/requirements.txt
 | File | Purpose |
 | --- | --- |
 | `config.yaml` | Approved exhibit name, room, opening time and answer prefixes |
-| `api.py` | Shared CLI and optional local HTTP factory |
 | `prompt.py` | One answer task |
-| [native.py](native.py) | Shared task factory, listener and offline CrewAI transport |
 | `chain.py` | Research followed by an answer using native task context |
 | `tools.py` | One native catalog lookup followed by an answer |
 | `team.py` | Independent researcher and writer agents followed by staging |
@@ -71,11 +77,11 @@ The baseline reads `prefix`. An `Edit` replaces that field with `draft` only on 
 Run these from the repository root.
 
 ```sh
-python -m examples.crewai.api prompt --scope workflow
-python -m examples.crewai.api chain --scope workflow
-python -m examples.crewai.api tools --scope workflow
-python -m examples.crewai.api team --scope workflow --compare
-python -m examples.crewai.api team --scope prompt --compare
+python -m examples.runner crewai prompt --scope workflow
+python -m examples.runner crewai chain --scope workflow
+python -m examples.runner crewai tools --scope workflow
+python -m examples.runner crewai team --scope workflow --compare
+python -m examples.runner crewai team --scope prompt --compare
 ```
 
 Each candidate answers **Today: Orbit opens at 10:30 in Hall B.** With
@@ -99,7 +105,7 @@ and leaves CrewAI, the lookup and staging out of that execution. The
 
 ```sh
 python -m pip install fastapi uvicorn
-python -m uvicorn examples.crewai.api:create_app --factory --host 127.0.0.1 --port 8000
+CONTEXTPLAY_LESSON_TRACK=crewai python -m uvicorn examples.runner:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
 In another terminal, submit the team comparison.

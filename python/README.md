@@ -6,15 +6,26 @@ Start with [quickstart.py](quickstart.py). Its three functions show exactly how 
 
 The four lessons add observation to ordinary Python functions. The researcher owns the only catalog read. The writer sees its return value and stages an answer in memory.
 
-## Architecture
+## Run one file
 
-```mermaid
-flowchart LR
-    Exhibit --> Research_function --> Lookup --> Research_call --> Writer_function --> Preview
-    Explicit_fact --> Isolated_answer
+With the [installation below](#prerequisites-and-setup) complete, copy `prompt.py`, `chain.py`,
+`tools.py` or `team.py` to another directory and run it there with the same
+interpreter.
+
+```sh
+python -I prompt.py
 ```
 
-[shared.py](../shared.py) connects both paths to the same ContextPlay experiment. Only the top path executes the team.
+Each file uses an embedded synthetic exhibit and reports the workflow answer
+and local ContextPlay event kinds. The comparison runner reads this track's
+`config.yaml` when you want to change the fixture or compare prompt and workflow
+scopes.
+
+## Architecture
+
+[![Python research, answer and staged message preview](../diagrams/python.svg)](../diagrams/python.svg)
+
+The optional [comparison harness](../lab/experiment.py) connects both paths to the same ContextPlay experiment. Choose workflow scope to run the native team. Prompt scope uses the supplied fact directly.
 
 ## Prerequisites and setup
 
@@ -34,7 +45,6 @@ uv pip install -e . -r examples/python/requirements.txt
 | [chain.py](chain.py) | Observe research and answer independently |
 | [tools.py](tools.py) | Wrap the lookup with an observer |
 | [team.py](team.py) | Keep the catalog behind the research function |
-| [api.py](api.py) | CLI and optional FastAPI factory |
 | [requirements.txt](requirements.txt) | Extra packages for this track |
 
 ## Configure the exhibit
@@ -55,11 +65,11 @@ The baseline reads `prefix`. An `Edit` replaces that field with `draft` only on 
 ## Run each lesson
 
 ```sh
-python -m examples.python.api prompt
-python -m examples.python.api chain
-python -m examples.python.api tools
-python -m examples.python.api team --scope workflow --compare
-python -m examples.python.api team --scope prompt --compare
+python -m examples.runner python prompt
+python -m examples.runner python chain
+python -m examples.runner python tools
+python -m examples.runner python team --scope workflow --compare
+python -m examples.runner python team --scope prompt --compare
 python -m examples.check python
 ```
 
@@ -71,7 +81,7 @@ Try `python -m examples.matrix python` to inspect the startup checks. In the sin
 
 ```sh
 uv pip install fastapi uvicorn
-python -m uvicorn examples.python.api:create_app --factory --host 127.0.0.1 --port 8000
+CONTEXTPLAY_LESSON_TRACK=python python -m uvicorn examples.runner:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
 From a second terminal, request a comparison.

@@ -6,16 +6,24 @@ The guide answers a question about an exhibit from a local fixture. Each lesson 
 
 ADK callbacks record model attempts, native events, and tool activity. In the tool lessons, the model turn that selects the lookup appears in the ADK observations. The ContextPlay experiment records only the research and answer steps that call its model port.
 
+## Run one file
+
+With the [installation below](#prerequisites-and-files) complete, copy `prompt.py`, `chain.py`,
+`tools.py` or `team.py` to another directory and run it there with the same
+interpreter.
+
+```sh
+python -I prompt.py
+```
+
+Each file uses an embedded synthetic exhibit and reports the workflow answer
+and local ContextPlay event kinds. The comparison runner reads this track's
+`config.yaml` when you want to change the fixture or compare prompt and workflow
+scopes.
+
 ## Architecture
 
-```mermaid
-flowchart LR
-    Prompt[Prompt] --> Answer[Writer]
-    Chain[Chain] --> Research[Researcher] --> Answer
-    Tools[Tools] --> Lookup[Native lookup] --> Answer
-    Team[Team] --> TeamLookup[Researcher lookup] --> TeamResearch[Researcher output]
-    TeamResearch --> TeamWriter[Writer] --> Stage[Stage message in memory]
-```
+[![Google ADK researcher, writer and staging agent](../diagrams/adk.svg)](../diagrams/adk.svg)
 
 The chain and team use ADK `output_key` to carry research forward in session state. In the team lesson, a deterministic agent reads the writer's answer from state and stages it once.
 
@@ -30,7 +38,6 @@ uv pip install -e . -r examples/adk/requirements.txt fastapi uvicorn
 ```
 
 - `config.yaml` selects the synthetic exhibit fixture and the editable answer instructions.
-- `api.py` exposes the shared CLI and optional HTTP entry point.
 - `prompt.py`, `chain.py`, `tools.py`, and `team.py` contain the four native ADK workflows.
 
 ## Configure the exhibit
@@ -51,11 +58,11 @@ The baseline reads `prefix`. An `Edit` replaces that field with `draft` only on 
 ## Run from the repository root
 
 ```bash
-python -m examples.adk.api prompt --scope workflow
-python -m examples.adk.api chain --scope workflow
-python -m examples.adk.api tools --scope workflow
-python -m examples.adk.api team --scope workflow --compare
-python -m examples.adk.api team --scope prompt --compare
+python -m examples.runner adk prompt --scope workflow
+python -m examples.runner adk chain --scope workflow
+python -m examples.runner adk tools --scope workflow
+python -m examples.runner adk team --scope workflow --compare
+python -m examples.runner adk team --scope prompt --compare
 ```
 
 With the default fixture, look for an answer based on Orbit opening at 10:30 in Hall B. The baseline keeps the released answer prefix. Only the candidate uses the draft.
@@ -92,7 +99,7 @@ For the wider examples and setup, see the [examples guide](../README.md). For na
 Launch the app with the same environment used by the CLI.
 
 ```bash
-python -m uvicorn examples.adk.api:create_app --factory --host 127.0.0.1 --port 8000
+CONTEXTPLAY_LESSON_TRACK=adk python -m uvicorn examples.runner:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
 In another terminal, send the request.

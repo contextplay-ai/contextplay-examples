@@ -15,7 +15,7 @@ from typing import Any, Iterator, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from examples.shared import LESSONS, ROOT, TRACKS, Scope, execute
+from examples.lab.experiment import LESSONS, ROOT, TRACKS, Scope, execute
 
 
 class Request(BaseModel):
@@ -54,15 +54,16 @@ def isolated() -> Iterator[None]:
             os.chdir(original)
 
 
-def main(track: str) -> None:
+def main() -> None:
     """Run the selected lesson from the repository root."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("track", choices=TRACKS)
     parser.add_argument("lesson", choices=LESSONS)
     parser.add_argument("--scope", choices=("prompt", "workflow"), default="workflow")
     parser.add_argument("--compare", action="store_true")
     args = parser.parse_args()
     with isolated():
-        result = execute(track, args.lesson, args.scope, compare=args.compare)
+        result = execute(args.track, args.lesson, args.scope, compare=args.compare)
     logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s", force=True)
     logging.info("%s", json.dumps(result, ensure_ascii=False, sort_keys=True))
 
@@ -78,7 +79,7 @@ def application(track: str) -> Any:
     @app.post("/execute")
     def run(request: Request) -> dict[str, Any]:
         """Return the offline lesson report from a new process."""
-        command = [sys.executable, "-m", f"examples.{track}.api", request.lesson, "--scope", request.scope]
+        command = [sys.executable, "-m", "examples.runner", track, request.lesson, "--scope", request.scope]
         if request.compare:
             command.append("--compare")
         env = {k: os.environ[k] for k in ("PATH", "PYTHONPATH", "SYSTEMROOT") if k in os.environ}
@@ -90,3 +91,12 @@ def application(track: str) -> Any:
             raise HTTPException(500, "Run the lesson from the CLI to check its installation.") from exc
 
     return app
+
+
+def create_app() -> Any:
+    """Create the loopback teaching app for the operator-selected framework."""
+    return application(os.environ.get("CONTEXTPLAY_LESSON_TRACK", "python"))
+
+
+if __name__ == "__main__":
+    main()

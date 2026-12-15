@@ -20,7 +20,7 @@ MODEL_ID = "museum-offline"
 RENDERER_REVISION = "museum-v1"
 TRACKS = ("python", "langgraph", "langchain", "deepagents", "adk", "crewai")
 LESSONS = ("prompt", "chain", "tools", "team")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 Scope = Literal["prompt", "workflow"]
 
 
