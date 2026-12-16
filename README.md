@@ -1,6 +1,17 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-reverse.svg">
+    <img src="brand/lockup.svg" width="248" alt="ContextPlay">
+  </picture>
+</p>
+
 # ContextPlay examples
 
-For a standalone checkout of this repository, use the [standalone setup](QUICKSTART.md). The lab and integration commands below run from the ContextPlay core checkout with this repository mounted at `examples/`.
+**Change the context. Keep the code.** Pick a workflow you recognize, run it as written, then try a new instruction on a single model call. Replay the full workflow to see what changes downstream.
+
+[Core](https://github.com/contextplay-ai/contextplay) · [Documentation](https://contextplay-ai.github.io/contextplay/docs/) · [Examples](https://github.com/contextplay-ai/contextplay-examples)
+
+[Run a plain Python example](QUICKSTART.md) with no server or API key. [Try a two-call replay](replay.md) with a registered chain. The lab and integration commands below run from the ContextPlay core checkout with this repository mounted at `examples/`.
 
 **[Start with an unchanged workflow](standalone.md)**. Copy a single script, run it normally, then use the external observer. Each of the 24 files includes its own inputs, model and tool logic. No shared lesson code or ContextPlay imports are required.
 
@@ -13,7 +24,7 @@ For a standalone checkout of this repository, use the [standalone setup](QUICKST
 | [CrewAI](crewai/standalone/README.md) | [prompt.py](crewai/standalone/prompt.py) | [team.py](crewai/standalone/team.py) |
 | [Plain Python](python/standalone/README.md) | [prompt.py](python/standalone/prompt.py) | [team.py](python/standalone/team.py) |
 
-See the [full index](standalone.md#pick-one-independent-file) for chains, function calling, installation and how to observe your own script. The [parity checks](../docs/standalone-tests.md) run each file separately with and without observation.
+See the [full index](standalone.md#pick-one-independent-file) for chains, function calling, installation and how to observe your own script. The [parity checks](https://github.com/contextplay-ai/contextplay-docs/blob/main/standalone-tests.md) run each file separately with and without observation.
 
 ## Add ContextPlay to an existing app
 
@@ -144,7 +155,7 @@ tmp/museum-crew/bin/python -m examples.check --http crewai
 [The checker](check.py) verifies both scopes in alternating order, the released recipe, the exact answer request, per-arm effects and native observations. It also verifies candidate-only team execution. The optional HTTP checks use FastAPI's test client and reject unsupported fields and unknown lesson names. For scripts using `python -m examples.<track>.api LESSON`, switch to
 `python -m examples.runner TRACK LESSON`. The loopback FastAPI factory is
 `examples.runner:create_app` with the track in `CONTEXTPLAY_LESSON_TRACK`.
-The `POST /execute` request and response are the same. See [the platform API](../docs/platform-api.md) for persistent workflows.
+The `POST /execute` request and response are the same. See [the platform API](https://github.com/contextplay-ai/contextplay-docs/blob/main/platform-api.md) for persistent workflows.
 
 ## Replay without a shared harness
 
