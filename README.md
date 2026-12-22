@@ -102,13 +102,13 @@ uv pip install --python tmp/museum-crew/bin/python -e . -r examples/crewai/requi
 
 The [Go program](go/README.md) and [Java program](jvm/README.md) each offer four additional offline exercises. Choose `prompt`, `chain`, `tools` or `team` and inspect the metadata emitted by real application callbacks. Find the model invocation and its provider attempt by their shared ID. In the team lesson, confirm that the tool belongs to the researcher.
 
-Use the six Python tracks for the two-scope editing exercises below. The Go and Java recorders demonstrate observation. Their [remote clients](../docs/remote-clients.md) can separately request a registered experiment from the service.
+Use the six Python tracks for the two-scope editing exercises below. The Go and Java recorders demonstrate observation. Their [remote clients](https://github.com/contextplay-ai/contextplay-docs/blob/main/remote-clients.md) can separately request a registered experiment from the service.
 
 ### Advanced streaming exercises
 
 Follow [Python and Node callback delivery](streaming/README.md) to see native tool fragments, compare early stop with task cancellation, and inspect what an explicit retry records. Run `.venv/bin/python -m examples.streaming.push gap` or, after building the SDK, `node examples/streaming/push.mjs gap`.
 
-Try the [Go](go/stream/README.md) and [Java](jvm/stream/README.md) pull streams. Compare a normal response with a sequence gap, a missing final marker, an early stop, cancellation, a failed pull and an explicit retry. The [walkthrough](../docs/provider-streams.md) shows how to read each result and how to connect a provider.
+Try the [Go](go/stream/README.md) and [Java](jvm/stream/README.md) pull streams. Compare a normal response with a sequence gap, a missing final marker, an early stop, cancellation, a failed pull and an explicit retry. The [walkthrough](https://github.com/contextplay-ai/contextplay-docs/blob/main/provider-streams.md) shows how to read each result and how to connect a provider.
 
 ## 3. Compare two ways to run the same draft
 

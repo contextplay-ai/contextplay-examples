@@ -34,4 +34,4 @@ stay out of the event metadata.
 This example takes a local snapshot for inspection. Messages staged during the
 team lesson are previews only. The program submits no HTTP requests and
 exercises no replay or release operations. For the reusable recorder API, see
-the [Go SDK guide](../../sdk/go-client/README.md#capture-metadata-from-application-callbacks).
+the [Go SDK guide](https://github.com/contextplay-ai/contextplay/blob/6a8aa809229f64531c3f832197d6ed4e62192f41/sdk/go-client/README.md#capture-metadata-from-application-callbacks).
