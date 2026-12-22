@@ -18,4 +18,4 @@ Replace `team` with `prompt`, `chain` or `tools` to run a smaller path. Omitting
 | `tools` | `answer` | 1 | 0 |
 | `team` | `research`, `answer` under separate agents | 1 | 1 |
 
-The provider attempt shares the path and invocation identity of its model callback. In `team`, the researcher reads the catalog and passes the result to the writer. The writer keeps a single preview in memory. Each event contains metadata and is ineligible as replay evidence. See the [JVM client guide](../../sdk/jvm-client/README.md) for limits and explicit export.
+The provider attempt shares the path and invocation identity of its model callback. In `team`, the researcher reads the catalog and passes the result to the writer. The writer keeps a single preview in memory. Each event contains metadata and is ineligible as replay evidence. See the [JVM client guide](https://github.com/contextplay-ai/contextplay/blob/6a8aa809229f64531c3f832197d6ed4e62192f41/sdk/jvm-client/README.md) for limits and explicit export.

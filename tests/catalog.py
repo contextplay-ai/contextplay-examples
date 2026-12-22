@@ -8,10 +8,29 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("python", "langchain", "langgraph", "deepagents", "adk", "crewai")
+# standalone.md describes this path as it appears in a core checkout.
+CORE_ONLY = {("standalone.md", "../scripts/observe.yaml")}
+
+
+def check_links() -> None:
+    """Require links that work in this checkout alone and match the declared core revision."""
+    revision = (ROOT / "CORE_REVISION").read_text().strip()
+    for page in ROOT.rglob("*.md"):
+        if {"site-packages", "node_modules"} & set(page.parts):
+            continue
+        name, body = page.relative_to(ROOT).as_posix(), page.read_text()
+        for href in re.findall(r"\]\(([^)\s#]+)", body):
+            if ":" in href or (name, href) in CORE_ONLY:
+                continue
+            target = (page.parent / href).resolve()
+            assert target.is_relative_to(ROOT) and target.exists(), (name, href)
+        pins = re.findall(r"contextplay-ai/contextplay/(?:blob|tree)/([a-f0-9]{40})", body)
+        assert set(pins) <= {revision}, (name, pins)
 
 
 def main() -> None:
     """Validate application syntax, reviewed chain digests and dependency pins."""
+    check_links()
     for track in TRACKS:
         directory = ROOT / track
         standalone = directory / "standalone"

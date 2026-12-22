@@ -22,4 +22,4 @@ java -cp "$build_dir" StreamMuseum complete
 | `failure` | The second pull throws an I/O exception |
 | `retry` | The application catches the initial I/O exception and runs a second, complete attempt |
 
-Omit the mode to run `complete`. The model callback handles the expected provider errors, so the model observation completes in every mode. See the [JVM client guide](../../../sdk/jvm-client/README.md#provider-pull-streams) for the scoped API.
+Omit the mode to run `complete`. The model callback handles the expected provider errors, so the model observation completes in every mode. See the [JVM client guide](https://github.com/contextplay-ai/contextplay/blob/6a8aa809229f64531c3f832197d6ed4e62192f41/sdk/jvm-client/README.md#provider-pull-streams) for the scoped API.
