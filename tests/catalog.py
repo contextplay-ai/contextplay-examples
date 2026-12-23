@@ -13,7 +13,10 @@ CORE_ONLY = {("standalone.md", "../scripts/observe.yaml")}
 
 
 def check_links() -> None:
-    """Require links that work in this checkout alone and match the declared core revision."""
+    """Require relative links to files in this checkout, and core source links at the declared revision.
+
+    Anchors are not checked.
+    """
     revision = (ROOT / "CORE_REVISION").read_text().strip()
     for page in ROOT.rglob("*.md"):
         if {"site-packages", "node_modules"} & set(page.parts):
@@ -24,7 +27,7 @@ def check_links() -> None:
                 continue
             target = (page.parent / href).resolve()
             assert target.is_relative_to(ROOT) and target.exists(), (name, href)
-        pins = re.findall(r"contextplay-ai/contextplay/(?:blob|tree)/([a-f0-9]{40})", body)
+        pins = re.findall(r"contextplay-ai/contextplay/(?:blob|tree)/([^/\s)#]+)", body)
         assert set(pins) <= {revision}, (name, pins)
 
 

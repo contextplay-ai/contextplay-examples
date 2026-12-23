@@ -1,0 +1,3 @@
+contextplay==0.1.0
+google-adk==2.16.1
+litellm==1.114.2

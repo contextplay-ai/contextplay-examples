@@ -1,0 +1,2 @@
+contextplay==0.1.0
+crewai[anthropic]==1.15.52
