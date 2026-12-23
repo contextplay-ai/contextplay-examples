@@ -1,0 +1,2 @@
+contextplay==0.1.0
+anthropic==2.25.0

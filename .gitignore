@@ -1,3 +1,5 @@
 .venv*/
 .contextplay-core/
 __pycache__/
+node_modules/
+step-by-step/node/package-lock.json

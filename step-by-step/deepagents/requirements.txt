@@ -1,0 +1,4 @@
+contextplay==0.1.0
+deepagents==0.7.53
+langchain-anthropic==1.9.3
+langchain-openai==1.8.11

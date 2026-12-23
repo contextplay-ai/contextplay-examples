@@ -42,14 +42,49 @@ jobs:
           for app in prompt chain tools team; do
             .venv/bin/python -I "$TRACK/standalone/$app.py"
           done
+  step-by-step:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [python, guides, playbook, langchain, langgraph, deepagents, adk, crewai]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: '0.10.8'
+          python-version: '3.13.12'
+          enable-cache: false
+      - name: Run every file against the stand-in provider
+        env:
+          TRACK: ${{ matrix.track }}
+        run: |
+          uv venv .venv
+          uv pip install -r "step-by-step/$TRACK/requirements.txt"
+          uv pip check
+          .venv/bin/python step-by-step/check.py "$TRACK"
+  step-by-step-node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run every Node.js file against the stand-in provider
+        run: |
+          npm install --prefix step-by-step/node --ignore-scripts
+          node step-by-step/check_node.mjs
   required:
     name: Required checks
     runs-on: ubuntu-24.04
     if: ${{ always() }}
-    needs: verify
+    needs: [verify, step-by-step, step-by-step-node]
     permissions: {}
     steps:
       - name: Require every verification job
         env:
-          STATUS: ${{ needs.verify.result }}
-        run: test "$STATUS" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = 'success success success'

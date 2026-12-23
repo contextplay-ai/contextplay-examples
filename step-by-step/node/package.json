@@ -1,0 +1,8 @@
+{
+  "name": "contextplay-step-by-step-node",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "contextplay": "0.1.0"
+  }
+}

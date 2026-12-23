@@ -7,11 +7,29 @@
 
 # ContextPlay examples
 
-**Change the context. Keep the code.** Pick a workflow you recognize, run it as written, then try a new instruction on a single model call. Replay the full workflow to see what changes downstream.
+**Change the context. Keep the code.** Build a small app on a real model, change one instruction, and compare the old answer with the new one.
 
 [Core](https://github.com/contextplay-ai/contextplay) · [Documentation](https://contextplay-ai.github.io/contextplay/docs/) · [Examples](https://github.com/contextplay-ai/contextplay-examples)
 
-[Run a plain Python example](QUICKSTART.md) with no server or API key. [Try a two-call replay](replay.md) with a registered chain. The lab and integration commands below run from the ContextPlay core checkout with this repository mounted at `examples/`.
+## Start with your framework
+
+Pick your framework and the kind of app you are building. Each page builds one file step by step, runs it on a real model, and shows where ContextPlay fits. You need your own Anthropic API key, or an OpenAI key for the five frameworks.
+
+| Framework | 1. One prompt | 2. Your documents | 3. One tool | 4. Several tools | 5. A team |
+| --- | --- | --- | --- | --- | --- |
+| [LangGraph](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langgraph.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langgraph-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langgraph-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langgraph-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langgraph-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langgraph-multi-agent.html) |
+| [LangChain](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langchain.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langchain-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langchain-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langchain-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langchain-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-langchain-multi-agent.html) |
+| [Deep Agents](https://contextplay-ai.github.io/contextplay/docs/handbook/example-deepagents.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-deepagents-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-deepagents-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-deepagents-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-deepagents-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-deepagents-multi-agent.html) |
+| [Google ADK](https://contextplay-ai.github.io/contextplay/docs/handbook/example-adk.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-adk-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-adk-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-adk-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-adk-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-adk-multi-agent.html) |
+| [CrewAI](https://contextplay-ai.github.io/contextplay/docs/handbook/example-crewai.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-crewai-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-crewai-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-crewai-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-crewai-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-crewai-multi-agent.html) |
+| [Plain Python](https://contextplay-ai.github.io/contextplay/docs/handbook/example-python.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-python-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-python-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-python-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-python-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-python-multi-agent.html) |
+| [Node.js](https://contextplay-ai.github.io/contextplay/docs/handbook/example-node.html) | [Level 1](https://contextplay-ai.github.io/contextplay/docs/handbook/example-node-simple-prompt.html) | [Level 2](https://contextplay-ai.github.io/contextplay/docs/handbook/example-node-rag.html) | [Level 3](https://contextplay-ai.github.io/contextplay/docs/handbook/example-node-one-tool.html) | [Level 4](https://contextplay-ai.github.io/contextplay/docs/handbook/example-node-many-tools.html) | [Level 5](https://contextplay-ai.github.io/contextplay/docs/handbook/example-node-multi-agent.html) |
+
+The finished files are in [step-by-step/](step-by-step/README.md).
+
+## Run an example without a key
+
+The other examples in this repository use scripted models, so every run gives the same answer and nothing leaves your machine. [Run a plain Python example](QUICKSTART.md) or [try a two-call replay](replay.md) with a registered chain. The lab and integration commands below run from the ContextPlay core checkout with this repository mounted at `examples/`.
 
 **[Start with an unchanged workflow](standalone.md)**. Copy a single script, run it normally, then use the external observer. Each of the 24 files includes its own inputs, model and tool logic. No shared lesson code or ContextPlay imports are required.
 
